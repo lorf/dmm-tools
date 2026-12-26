@@ -56,6 +56,8 @@ The CLI also opens the saved Bluetooth device (`bluetooth_device` in the setting
 | Value | Aliases | Description |
 |---|---|---|
 | `auto` |  | [Detect the connected meter](detection-design.md) (default) |
+| **Alientek** |  |  |
+| `opendm40` | `dm40` | DM40 (opendm40) (verified) |
 | **ANENG** |  |  |
 | `an999s` | `an-999s` | AN999S (experimental) |
 | `an9002` | `an-9002` | AN9002 (experimental) |
@@ -634,7 +636,7 @@ watch the reading for what a key did. Each model offers only its own keys.
 | `range` | Range key: steps to the next manual range |
 | `auto` | Long Range: returns to auto-range |
 | `hold` | Hold key |
-| `light` | Long Hold: backlight, and the OW18B's and OW18E's flashlight |
+| `light` | Long Hold: backlight, and the OW18B's and OW18E's flashlight; on the CMS101 and CMS061, the display brightness |
 | `rel` | △ or REL key; on the OW16B, OW18B and OW18E, the same press as `hz_duty` |
 | `exit_rel` | Long REL: leaves REL |
 | `hz_duty` | Hz/Duty key: steps through frequency and duty; AC V, AC A, Hz and duty |
@@ -649,6 +651,15 @@ watch the reading for what a key did. Each model offers only its own keys.
 | `compare` | Compare key: limit test |
 | `ac_dc` | AC/DC key |
 | `motor` | Motor key: motor rotation |
+
+#### opendm40 commands
+
+The Alientek DM40 running opendm40 takes one remote command; modes and
+ranges are driven through [`dmm-cli set`](#dmm-cli-set).
+
+| Command | Description |
+|---|---|
+| `minmax` | Toggle the MIN/MAX/AVG statistics session |
 
 #### UT8802 / UT8803 / UT803 / UT804 / UT71 / VC920 / VC940 / VC960 / Brymen
 

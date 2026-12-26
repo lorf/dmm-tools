@@ -32,6 +32,32 @@ backlog](verification-backlog.md).
 | UT-D02 | RS232 level converter | — | both ways | serial port, not USB; not supported | — |
 | UT-D07B | Bluetooth LE | — | both ways | UT61+/UT161, UT171, UT181 series per [UNI-T's page](https://meters.uni-trend.com/product/ut-d-series/) | UT61E+ ([#25](https://github.com/antoinecellerier/dmm-tools/issues/25)) |
 | UT-D07A | Bluetooth LE | — | both ways | UT71, UT171, UT181 series per [UNI-T's page](https://meters.uni-trend.com/product/ut-d-series/) | — untested ([#25](https://github.com/antoinecellerier/dmm-tools/issues/25)) |
+| The meter's own USB link | USBTMC | `1209:D040` | both ways | Alientek DM40 running opendm40 | DM40C on Linux ([open checks](research/opendm40/verification.md)) |
+| The meter's built-in Bluetooth | Classic SPP (RFCOMM channel 1) | — | both ways | Alientek DM40 running opendm40 | Linux; DM40C. Android 14 paired; Windows 10 1803+ untested ([open checks](research/opendm40/verification.md)) |
+
+## Alientek DM40 (opendm40)
+
+Bench multimeter. Links: the meter's own USB cable over its USBTMC interface
+(VID:PID `1209:D040`), and its built-in classic Bluetooth serial port
+(`C-0-ATK-DM40-CALI` or `C-1-ATK-DM40-CALI`, RFCOMM channel 1; Linux, Windows
+10 1803+ and Android). The
+meter must run the open-source opendm40 firmware (target version 0.4.1); the stock firmware has no USB remote link and
+its Bluetooth link speaks only the phone-app protocol. For USB switch on
+**Settings > Other > USB Connect**, then plug in the USB cable; Linux needs
+the udev rule and Windows needs the USBTMC interface bound to WinUSB
+([setup](setup.md#windows--driver)). For Bluetooth turn it on in **Settings >
+Other > Bluetooth**, close the phone app and connect to the meter's classic
+serial name (`C-0-ATK-DM40-CALI` or `C-1-ATK-DM40-CALI`).
+
+| Model | Counts | Status | Notes |
+|---|---|---|---|
+| DM40 (opendm40) | 60000 | ✅ Verified | DM40A/B/C share one entry; scope, generator, logger and `MMEMory` are not supported yet |
+
+SPP has run on Linux and on Android 14 (paired); Windows 10 1803+ is
+untested on hardware. macOS has no classic SPP backend yet; it would need an
+`.app` bundle on macOS 14 Sonoma and later
+([planned](future-improvements.md#classic-bluetooth-spp-on-macos)). Open
+checks are in [verification](research/opendm40/verification.md).
 
 ## UT61+ / UT161
 
@@ -284,8 +310,8 @@ Voltcraft meters, until the Bluetooth symbol shows.
 | VC915 | 20000 | 🧪 Experimental ([#49](https://github.com/antoinecellerier/dmm-tools/issues/49)) | AC+DC V, low-pass, motor rotation; LoZ, 4-20 mA; second display as a sub-value |
 | VC925 PV | 20000 | 🧪 Experimental ([#49](https://github.com/antoinecellerier/dmm-tools/issues/49)) | solar with its LX-925 adapter; 2 kV DC, 1.5 kV AC; no A position; second display as a sub-value |
 
-A UT217A has run the CMS061's modes, NCV, negative DC V, every remote key and
-auto-detection ([#45](https://github.com/antoinecellerier/dmm-tools/issues/45));
+A UT217A has run the CMS061's modes, NCV, negative DC V, every remote key but
+Light, and auto-detection ([#45](https://github.com/antoinecellerier/dmm-tools/issues/45));
 oscilloscope mode shows no reading, as the meter sends none. A CM2100B has
 run auto-detection, the SELECT, HOLD and ZERO keys and every function but
 VFC ([#44](https://github.com/antoinecellerier/dmm-tools/issues/44)); its

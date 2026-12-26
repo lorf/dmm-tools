@@ -20,7 +20,7 @@ Dev builds may be broken, and only the newest seven are kept, along with the new
 
 ### Android (experimental)
 
-An experimental build of the GUI runs on phones and tablets with Android 7 or later and a 64-bit ARM processor. It reaches meters over Bluetooth and, on a device that can host USB, over their cable. The [Android port note](research/android-port.md#experimental-build) lists what was tried.
+An experimental build of the GUI runs on phones and tablets with Android 7 or later and a 64-bit ARM processor. It reaches meters over Bluetooth and, on a device that can host USB, over their cable. On Android 11 and earlier, turn Location on to discover Bluetooth devices; paired ones show with Location off. The [Android port note](research/android-port.md#experimental-build) lists what was tried.
 
 1. On the phone, download the file ending in `-android-arm64.apk` from the newest [dev build](#dev-builds), or from a release from v0.11.0 on, and open it.
 2. Android asks whether the browser or file manager may install unknown apps. Allow it, then choose **Install**. Play Protect may offer to scan the app first.
@@ -48,7 +48,9 @@ sudo udevadm trigger
 
 Then re-plug the cable. The rule tags the device `uaccess`, so whoever is
 logged in at the local seat gets access. Check it with
-`getfacl /dev/hidrawN` — your user should appear as `user:<you>:rw-`.
+`getfacl /dev/hidrawN` — your user should appear as `user:<you>:rw-`. A
+USBTMC meter (the Alientek DM40 running opendm40) uses the `usb` rule in the
+same file instead; check `/dev/bus/usb/BBB/DDD`.
 
 The file name matters: a rule that sorts after `73-seat-late.rules` is
 applied too late and silently does nothing. If you installed an earlier
@@ -80,6 +82,8 @@ one, and append it to each rule in `/etc/udev/rules.d/70-dmm-tools.rules`:
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea80", TAG+="uaccess", GROUP="dmm", MODE="0660"
 ```
 
+For the USBTMC rule keep its `SUBSYSTEM=="usb"` and add the same `GROUP` and `MODE` there.
+
 ```sh
 sudo groupadd -f dmm
 sudo usermod -aG dmm $USER
@@ -95,11 +99,11 @@ and mouse event on the machine, a far wider grant than one multimeter cable
 
 ### Windows — driver
 
-Open Device Manager with the cable plugged in. A CP2110 cable shown with a yellow warning icon under "Other devices" needs the driver from [Silicon Labs](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers); under "Human Interface Devices" it is ready. The CH9329, CH9325 and Brymen BU-86X cables are standard HID devices and need no driver.
+Open Device Manager with the cable plugged in. A CP2110 cable shown with a yellow warning icon under "Other devices" needs the driver from [Silicon Labs](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers); under "Human Interface Devices" it is ready. The CH9329, CH9325 and Brymen BU-86X cables are standard HID devices and need no driver. The Alientek DM40 running opendm40 opens its USBTMC interface through WinUSB: bind that interface to WinUSB with a tool such as [Zadig](https://zadig.akeo.ie/) if the tool cannot open the meter.
 
 ### macOS — no driver needed
 
-Plug the cable in; it should appear automatically, as a standard HID device. Only the CH9329 UT-D09 has run on a Mac yet — please [report your experience](https://github.com/antoinecellerier/dmm-tools/issues/2) with another cable.
+Plug the cable in; it should appear automatically, as a standard HID device (or for the DM40 on opendm40, over its USBTMC interface with no driver setup). Only the CH9329 UT-D09 has run on a Mac yet — please [report your experience](https://github.com/antoinecellerier/dmm-tools/issues/2) with another cable.
 
 If the device is not detected, check **System Settings > Privacy & Security > Input Monitoring** and ensure your terminal app (or the GUI binary) has permission to access input devices.
 
@@ -163,6 +167,18 @@ A device opened by its address, either way, is taken for the meter: if it
 offers a Bluetooth service the supported meters use, it is sent that meter's
 requests. Choose only your own meter.
 
+The Alientek DM40 running opendm40 has Bluetooth built in and uses its
+classic serial port (SPP) rather than Bluetooth LE, on Linux, Windows 10
+1803 or later and Android: turn Bluetooth on in **Settings > Other >
+Bluetooth**, close the Alientek phone app and connect to the meter's classic
+serial name (`C-0-ATK-DM40-CALI` or `C-1-ATK-DM40-CALI`, RFCOMM channel 1).
+On Android, the first connect asks to pair the DM40; accept the prompt, or
+pair it in the phone's Bluetooth settings first. `dmm-cli list` shows it as
+`Bluetooth SPP`; `--device opendm40` also opens it over USB when the cable is
+plugged in, and `--adapter <address>` pins it. macOS has no classic SPP
+transport yet
+([planned](future-improvements.md#classic-bluetooth-spp-on-macos)).
+
 Readings arrive as fast as the link delivers: on a UT61E+, about 3 a second
 over the adapter, against about 10 over the cable.
 
@@ -170,10 +186,12 @@ over the adapter, against about 10 over the cable.
 
 **Windows:** nothing beyond the steps above.
 
-**macOS:** `dmm-cli list` names the adapter or meter by a UUID rather than
-an address, and the first connection asks you to allow Bluetooth for your
-terminal app (or the GUI binary). A Brymen BM788BT has run there; no
-UT-D07 adapter has yet — please
+**macOS:** Bluetooth LE only: `dmm-cli list` names the adapter or meter by a
+UUID rather than an address, and the first connection asks you to allow
+Bluetooth for your terminal app (or the GUI binary). Classic Bluetooth SPP
+is not implemented on macOS; it would need an `.app` bundle on macOS 14
+Sonoma and later ([planned](future-improvements.md#classic-bluetooth-spp-on-macos)).
+A Brymen BM788BT has run there; no UT-D07 adapter has yet — please
 [report your experience](https://github.com/antoinecellerier/dmm-tools/issues/25).
 
 ### Language
